@@ -177,7 +177,7 @@ export default function Contact() {
 
         {/* ── RIGHT: Letter Form ───────────────────────────────────────────── */}
         <div ref={letterRef}>
-          <form onSubmit={handleSubmit} className="relative">
+          <form onSubmit={handleSubmit} className="relative z-50">
             {/* Card */}
             <div className="relative bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-3xl p-8 md:p-10 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.8)]">
 
@@ -235,7 +235,7 @@ export default function Contact() {
               </div>
 
               {/* Submit */}
-              <div className="flex items-center justify-between gap-4 flex-wrap">
+              <div className="flex items-center justify-between gap-4 flex-wrap ">
                 <button
                   type="submit"
                   disabled={status === "sending" || status === "success"}

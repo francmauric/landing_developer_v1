@@ -18,7 +18,7 @@ const projects = [
     image: "https://images.unsplash.com/photo-1661956602116-aa6865609028?q=80&w=1280&auto=format&fit=crop",
     logo: "https://ui-avatars.com/api/?name=EP&background=10b981&color=fff",
     link: "#",
-    entrance: "top" 
+    entrance: "top"
   },
   {
     id: 2,
@@ -40,53 +40,30 @@ const projects = [
     link: "#",
     entrance: "left"
   },
-  {
-    id: 4,
-    title: "SaaS Dashboard",
-    description: "Panel de control analítico con visualización de datos en tiempo real y gestión avanzada de usuarios.",
-    objective: "Proveer insights accionables inmediatos para la toma de decisiones ejecutivas.",
-    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1280&auto=format&fit=crop",
-    logo: "https://ui-avatars.com/api/?name=SD&background=06b6d4&color=fff",
-    link: "#",
-    entrance: "right"
-  },
-  {
-    id: 5,
-    title: "App Mobile Inmobiliaria",
-    description: "Aplicación móvil para la gestión integral de propiedades, visitas y contratos con firmas digitales.",
-    objective: "Digitalizar el 100% del proceso de alquiler y venta de inmuebles.",
-    image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=1280&auto=format&fit=crop",
-    logo: "https://ui-avatars.com/api/?name=AM&background=f43f5e&color=fff",
-    link: "#",
-    entrance: "left"
-  }
 ];
 
 export default function Projects() {
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const containerRef = useRef<HTMLElement>(null);
-  const mainTitleRef = useRef<HTMLHeadingElement>(null);
-  const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
-  const titlesRef = useRef<(HTMLHeadingElement | null)[]>([]);
-  const bgWrapperRef = useRef<HTMLDivElement>(null);
-  const particlesRef = useRef<(HTMLDivElement | null)[]>([]);
+  const wrapperRef    = useRef<HTMLDivElement>(null);
+  const containerRef  = useRef<HTMLElement>(null);
+  const mainTitleRef  = useRef<HTMLHeadingElement>(null);
+  const cardsRef      = useRef<(HTMLDivElement | null)[]>([]);
+  const titlesRef     = useRef<(HTMLHeadingElement | null)[]>([]);
+  const bgWrapperRef  = useRef<HTMLDivElement>(null);
+  const particlesRef  = useRef<(HTMLDivElement | null)[]>([]);
   const cursorGlowRef = useRef<HTMLDivElement>(null);
 
-  // Función para dividir el texto
-  const splitText = (text: string) => {
-    return text.split(" ").map((word, wIdx) => (
+  // Split text into char spans for typewriter effect
+  const splitText = (text: string) =>
+    text.split(" ").map((word, wIdx) => (
       <span key={wIdx} className="inline-block whitespace-nowrap">
         {word.split("").map((char, cIdx) => (
-          <span key={cIdx} className="char inline-block">
-            {char}
-          </span>
+          <span key={cIdx} className="char inline-block">{char}</span>
         ))}
       </span>
     ));
-  };
 
   useGSAP(() => {
-    // 1. Animación de toda la sección posicionándose por encima de la anterior
+    // 1. Section slides up from below on scroll-enter
     gsap.fromTo(containerRef.current,
       { yPercent: 100 },
       {
@@ -101,7 +78,7 @@ export default function Projects() {
       }
     );
 
-    // 3. Timeline vinculada al scroll del wrapper para las tarjetas
+    // 2. Main pinned timeline for title + card sequence
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: wrapperRef.current,
@@ -111,77 +88,64 @@ export default function Projects() {
       }
     });
 
-    // 2. Animación del título principal (letra por letra) como parte del timeline
+    // Title typewriter
     if (mainTitleRef.current) {
       const chars = mainTitleRef.current.querySelectorAll('.char');
-      tl.from(chars, {
-        opacity: 0,
-        y: 10,
-        stagger: 0.05,
-        ease: "none",
-        duration: 1,
-      });
+      tl.from(chars, { opacity: 0, y: 10, stagger: 0.05, ease: "none", duration: 1 });
     }
 
-    // Configuración inicial
+    // Set initial card positions
     cardsRef.current.forEach((card, index) => {
       if (!card) return;
       if (index === 0) {
-         gsap.set(card, { yPercent: 0, xPercent: 0, opacity: 1, zIndex: index });
+        gsap.set(card, { yPercent: 0, xPercent: 0, opacity: 1, zIndex: index + 1 });
       } else {
         const entrance = projects[index].entrance;
-        let xVal = 0;
-        let yVal = 0;
-        if (entrance === 'top') yVal = -100;
-        if (entrance === 'left') xVal = -100;
+        let xVal = 0, yVal = 0;
+        if (entrance === 'top')   yVal = -100;
+        if (entrance === 'left')  xVal = -100;
         if (entrance === 'right') xVal = 100;
-        
-        gsap.set(card, { xPercent: xVal, yPercent: yVal, opacity: 0, scale: 0.9, zIndex: index });
+        gsap.set(card, { xPercent: xVal, yPercent: yVal, opacity: 0, scale: 0.95, zIndex: index + 1 });
       }
     });
 
+    // Set initial title blur states
     titlesRef.current.forEach((title, index) => {
-       if(!title) return;
-       gsap.set(title, { opacity: index === 0 ? 1 : 0, filter: index === 0 ? "blur(0px)" : "blur(15px)", y: index === 0 ? 0 : 20 });
+      if (!title) return;
+      gsap.set(title, {
+        opacity: index === 0 ? 1 : 0,
+        filter: index === 0 ? "blur(0px)" : "blur(20px)",
+        y: index === 0 ? 0 : 30,
+      });
     });
 
-    // Secuencia de entrada
+    // Sequence cards in
     cardsRef.current.forEach((card, index) => {
       if (!card) return;
-      
       const title = titlesRef.current[index];
 
-      // Animamos las tarjetas siguientes
       if (index > 0) {
         tl.to(card, {
-          xPercent: 0,
-          yPercent: 0,
-          opacity: 1,
-          scale: 1,
-          duration: 1,
-          ease: "power3.out",
+          xPercent: 0, yPercent: 0, opacity: 1, scale: 1,
+          duration: 1, ease: "power3.out",
         }, "+=0.2");
       }
 
-      // Animar título con esfumatura
       if (index > 0 && title) {
         tl.to(title, {
-          opacity: 1,
-          filter: "blur(0px)",
-          y: 0,
-          duration: 0.5,
-          ease: "power2.out",
-        }, "-=0.2");
+          opacity: 1, filter: "blur(0px)", y: 0,
+          duration: 0.5, ease: "power2.out",
+        }, "-=0.3");
       } else if (index === 0 && title) {
-        tl.fromTo(title, 
-          { opacity: 0, filter: "blur(15px)", y: 20 },
+        tl.fromTo(title,
+          { opacity: 0, filter: "blur(20px)", y: 30 },
           { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.5, ease: "power2.out" },
           0
         );
       }
     });
 
-    // Animación de partículas flotando suavemente en el fondo profundo
+    // Floating particles
     particlesRef.current.forEach((particle) => {
       if (!particle) return;
       gsap.to(particle, {
@@ -195,53 +159,39 @@ export default function Projects() {
       });
     });
 
-    // Efecto interactivo del mouse (Glow orb)
+    // Mouse-following glow orb
     let removeListener: (() => void) | null = null;
     if (cursorGlowRef.current) {
       const xTo = gsap.quickTo(cursorGlowRef.current, "x", { duration: 0.8, ease: "power3" });
       const yTo = gsap.quickTo(cursorGlowRef.current, "y", { duration: 0.8, ease: "power3" });
-
-      const onMouseMove = (e: MouseEvent) => {
-        if (!wrapperRef.current) return;
-        // Ajustar respecto a la pantalla ya que es fixed/sticky (o usamos offset)
-        const rect = wrapperRef.current.getBoundingClientRect();
-        // Cuando estamos sticky, el bounding client rect de containerRef es la pantalla.
-        xTo(e.clientX);
-        yTo(e.clientY);
-      };
-
+      const onMouseMove = (e: MouseEvent) => { xTo(e.clientX); yTo(e.clientY); };
       window.addEventListener("mousemove", onMouseMove);
       removeListener = () => window.removeEventListener("mousemove", onMouseMove);
     }
 
-    return () => {
-      if (removeListener) removeListener();
-    };
+    return () => { if (removeListener) removeListener(); };
 
   }, { scope: wrapperRef });
 
   return (
-    <div  ref={wrapperRef} style={{ height: '400vh', position: 'relative', zIndex: 20 }}>
-      <section  
-        id="projects" 
-        ref={containerRef} 
-        className="sticky top-0 h-screen bg-zinc-950 text-white overflow-hidden flex flex-col items-center justify-center pt-24"
+    <div ref={wrapperRef} style={{ height: '400vh', position: 'relative', zIndex: 20 }}>
+      <section
+        id="projects"
+        ref={containerRef}
+        className="sticky top-0 h-screen bg-zinc-950 text-white overflow-hidden"
       >
-        {/* Nuevo Fondo Interactivo Violeta/Cian */}
-        <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden bg-zinc-950">
-          {/* Grid de fondo animado/sutil */}
-          <div className="absolute inset-0 opacity-[0.05]"
-            style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)', backgroundSize: '40px 40px' }}>
-          </div>
-
-          {/* Orbe de luz que sigue el cursor (Violeta/Indigo) */}
-          <div ref={cursorGlowRef} className="absolute top-0 left-0 w-[600px] h-[600px] bg-violet-600/15 rounded-full blur-[130px] -translate-x-1/2 -translate-y-1/2"></div>
-
-          {/* Partículas de profundidad flotantes (Cian / Violeta alternadas) */}
+        {/* ── Ambient background (particles + cursor glow) ─────────────────── */}
+        <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+          {/* Subtle grid */}
+          <div className="absolute inset-0 opacity-[0.04]"
+            style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
+          {/* Cursor glow orb */}
+          <div ref={cursorGlowRef} className="absolute top-0 left-0 w-[600px] h-[600px] bg-violet-600/15 rounded-full blur-[130px] -translate-x-1/2 -translate-y-1/2" />
+          {/* Floating particles */}
           <div ref={bgWrapperRef} className="absolute inset-0">
             {Array.from({ length: 20 }).map((_, i) => {
               const isClose = i % 3 === 0;
-              const isCyan = i % 2 === 0;
+              const isCyan  = i % 2 === 0;
               return (
                 <div
                   key={i}
@@ -250,9 +200,9 @@ export default function Projects() {
                   style={{
                     width: isClose ? '4px' : '2px',
                     height: isClose ? '4px' : '2px',
-                    left: `${Math.random() * 100}%`,
-                    top: `${Math.random() * 100}%`,
-                    opacity: 0, // Animado por GSAP
+                    left: `${(i * 7 + 5) % 100}%`,
+                    top: `${(i * 11 + 10) % 100}%`,
+                    opacity: 0,
                   }}
                 />
               );
@@ -260,76 +210,93 @@ export default function Projects() {
           </div>
         </div>
 
-        {/* Viñeta oscura */}
-        <div className="absolute inset-0 shadow-[inset_0_0_200px_rgba(9,9,11,1)] pointer-events-none z-0"></div>
-        <div className="absolute inset-0 bg-zinc-950/20 pointer-events-none z-0"></div>
-        <div className="absolute top-28 left-0 w-full z-50 text-center">
-          <h2 
-            ref={mainTitleRef} 
-            className="text-4xl md:text-5xl font-bold tracking-tight flex flex-wrap justify-center gap-x-[0.3em]"
+        {/* ── Section label + title ─────────────────────────────────────────── */}
+        <div className="absolute top-[80px] left-0 w-full z-50 text-center pointer-events-none">
+          <p className="text-violet-400/60 text-xs font-semibold tracking-[0.4em] uppercase mb-2">Portfolio</p>
+          <h2
+            ref={mainTitleRef}
+            className="text-3xl md:text-4xl font-bold tracking-tight flex flex-wrap justify-center gap-x-[0.3em]"
           >
             {splitText("Featured Projects")}
           </h2>
         </div>
 
-      <div className="relative w-full max-w-7xl mx-auto h-[75vh] flex items-center justify-center mt-12">
-        {projects.map((project, index) => (
-          <div
-            key={project.id}
-            ref={(el) => { if(el) cardsRef.current[index] = el; }}
-            className="absolute w-full h-full p-4 md:p-8 flex items-center justify-center"
-          >
-            <div className="w-full h-full bg-zinc-900 border border-zinc-800 rounded-3xl overflow-hidden flex flex-col lg:flex-row shadow-[0_30px_60px_rgba(0,0,0,0.8)] relative">
-              
-              {/* Imagen Izquierda (4:3 ratio handling) */}
-              <div className="w-full lg:w-[55%] h-64 lg:h-full relative overflow-hidden bg-zinc-950">
-                {/* CSS Mask para difuminar bordes izquierdo y derecho usando variables de background */}
-                <div 
-                  className="absolute inset-0 z-10 pointer-events-none"
-                  style={{
-                    background: 'linear-gradient(90deg, rgba(24,24,27,1) 0%, rgba(24,24,27,0) 20%, rgba(24,24,27,0) 80%, rgba(24,24,27,1) 100%)'
-                  }}
-                />
-                <img 
-                  src={project.image} 
+        {/* ── Full-screen stacking cards ────────────────────────────────────── */}
+        <div className="absolute inset-0 z-10">
+          {projects.map((project, index) => (
+            <div
+              key={project.id}
+              ref={(el) => { if (el) cardsRef.current[index] = el; }}
+              className="absolute inset-0 bg-zinc-950"
+            >
+              {/* Full-bleed project image */}
+              <div className="absolute inset-0 overflow-hidden">
+                <img
+                  src={project.image}
                   alt={project.title}
-                  className="w-full h-full object-cover object-center opacity-80"
+                  className="w-full h-full object-cover object-center"
+                  style={{ opacity: 0.6 }}
                 />
               </div>
 
-              {/* Contenido Derecho */}
-              <div className="w-full lg:w-[45%] h-full p-8 md:p-12 flex flex-col justify-center bg-zinc-900 z-20 relative">
-                {/* Línea decorativa */}
-                <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-emerald-500/0 via-emerald-500/50 to-emerald-500/0 hidden lg:block"></div>
+              {/* ── Gradient overlays ─────────────────────────────────────── */}
+              {/* Radial vignette */}
+              <div className="absolute inset-0"
+                style={{ background: 'radial-gradient(ellipse at 60% 50%, rgba(9,9,11,0) 25%, rgba(9,9,11,0.75) 100%)' }} />
+              {/* Bottom fade for mobile text */}
+              <div className="absolute inset-0"
+                style={{ background: 'linear-gradient(180deg, rgba(9,9,11,0.15) 0%, rgba(9,9,11,0) 25%, rgba(9,9,11,0.65) 60%, rgba(9,9,11,0.98) 100%)' }} />
+              {/* Left panel fade (desktop) */}
+              <div className="absolute inset-0 hidden lg:block"
+                style={{ background: 'linear-gradient(90deg, rgba(9,9,11,0.97) 0%, rgba(9,9,11,0.7) 30%, rgba(9,9,11,0) 58%)' }} />
 
-                <div className="flex items-center gap-4 mb-6">
-                  <img src={project.logo} alt="Logo" className="w-14 h-14 rounded-xl border border-zinc-700 shadow-lg" />
-                  <h3 
-                    ref={(el) => { if(el) titlesRef.current[index] = el; }}
-                    className="text-3xl md:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-300"
-                  >
-                    {project.title}
-                  </h3>
-                </div>
-                
-                <p className="text-gray-400 text-lg mb-8 leading-relaxed">
-                  {project.description}
-                </p>
+              {/* ── Content panel ─────────────────────────────────────────── */}
+              <div className="absolute inset-0 flex items-end lg:items-center">
+                <div className="w-full lg:w-[46%] xl:w-[40%] px-8 md:px-14 pb-14 lg:pb-0 pt-28 lg:pt-0">
 
-                <div className="mb-10 p-5 bg-zinc-950/60 rounded-xl border border-zinc-800/50">
-                  <h4 className="text-xs text-emerald-500 font-bold uppercase tracking-widest mb-2">Objetivo del Proyecto</h4>
-                  <p className="text-gray-300 font-medium">
-                    {project.objective}
+                  {/* Index counter */}
+                  <div className="mb-5 flex items-center gap-4">
+                    <span className="text-violet-400/50 font-mono text-xs font-bold tracking-[0.3em]">
+                      {String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
+                    </span>
+                    <div className="flex-1 h-px bg-gradient-to-r from-violet-500/35 to-transparent" />
+                  </div>
+
+                  {/* Logo + Title */}
+                  <div className="flex items-center gap-4 mb-4">
+                    <img
+                      src={project.logo}
+                      alt={`${project.title} logo`}
+                      className="w-11 h-11 rounded-xl border border-white/10 shadow-2xl shrink-0"
+                    />
+                    <h3
+                      ref={(el) => { if (el) titlesRef.current[index] = el; }}
+                      className="text-3xl md:text-4xl xl:text-5xl font-black text-white leading-tight"
+                    >
+                      {project.title}
+                    </h3>
+                  </div>
+
+                  {/* Description */}
+                  <p className="text-gray-300 text-base md:text-lg leading-relaxed mb-5">
+                    {project.description}
                   </p>
-                </div>
 
-                <div className="mt-auto">
-                  <a 
+                  {/* Objective */}
+                  <div className="mb-8 flex items-start gap-3">
+                    <div className="mt-1.5 w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.9)] shrink-0" />
+                    <p className="text-emerald-300/90 text-sm leading-relaxed font-medium">
+                      {project.objective}
+                    </p>
+                  </div>
+
+                  {/* CTA */}
+                  <a
                     href={project.link}
-                    className="inline-flex items-center justify-center gap-3 px-8 py-4 bg-white text-zinc-950 font-bold rounded-full hover:bg-emerald-500 hover:text-white transition-all duration-300"
+                    className="group inline-flex items-center gap-3 px-7 py-3.5 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 hover:border-white/40 text-white font-bold rounded-full transition-all duration-300 shadow-xl"
                   >
                     Ver Proyecto
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                     </svg>
                   </a>
@@ -337,10 +304,17 @@ export default function Projects() {
               </div>
 
             </div>
-          </div>
-        ))}
-      </div>
-    </section>
+          ))}
+        </div>
+
+        {/* Scroll progress dots (desktop) */}
+        <div className="absolute right-6 top-1/2 -translate-y-1/2 z-50 flex-col gap-2.5 hidden lg:flex pointer-events-none">
+          {projects.map((_, i) => (
+            <div key={i} className="w-1.5 h-1.5 rounded-full bg-white/25" />
+          ))}
+        </div>
+
+      </section>
     </div>
   );
 }
