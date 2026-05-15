@@ -46,8 +46,11 @@ export default function Header() {
         </Link> 
         <div className="flex items-center gap-6">
           <nav className="hidden md:flex gap-8">
-            <Link href="#about" className="text-gray-300 hover:text-white transition-colors">
+            <Link href="#about-me" className="text-gray-300 hover:text-white transition-colors">
               {t("header.about")}
+            </Link>
+            <Link href="#services" className="text-gray-300 hover:text-white transition-colors">
+              {t("header.services")}
             </Link>
             <Link href="#projects" className="text-gray-300 hover:text-white transition-colors">
               {t("header.projects")}

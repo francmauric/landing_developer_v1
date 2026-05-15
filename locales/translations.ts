@@ -6,6 +6,7 @@ export const translations = {
       about: "About Me",
       projects: "Projects",
       contact: "Contact",
+      services: "Services",
     },
     hero: {
       subtitle: "Creative Design & Strategic Development",
@@ -142,6 +143,7 @@ export const translations = {
       about: "Sobre Mí",
       projects: "Proyectos",
       contact: "Contacto",
+      services: "Servicios",
     },
     hero: {
       subtitle: "Diseño Creativo & Desarrollo Estratégico",
@@ -278,6 +280,7 @@ export const translations = {
       about: "Su di Me",
       projects: "Progetti",
       contact: "Contatto",
+      services: "Servizi",
     },
     hero: {
       subtitle: "Design Creativo & Sviluppo Strategico",

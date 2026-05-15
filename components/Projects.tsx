@@ -13,11 +13,11 @@ const projects = [
   {
     id: 1,
     title: "Your Beauty Sites",
-    description: "Una plataforma de comercio electrónico de alto rendimiento con transacciones ultrarrápidas y una experiencia de usuario impecable.",
-    objective: "Aumentar la tasa de conversión en un 40% mejorando el funnel de checkout.",
-    image: "https://images.unsplash.com/photo-1661956602116-aa6865609028?q=80&w=1280&auto=format&fit=crop",
-    logo: "https://ui-avatars.com/api/?name=EP&background=10b981&color=fff",
-    link: "#",
+    description: "Una plataforma multi-tenant para la gestión de reservas para barberías, spa, centros de estética y salones de belleza.",
+    objective: "Ayudar a los dueños de salones de belleza a gestionar sus reservas y clientes de manera eficiente.",
+    image: "/app1.png",
+    logo: "/logo-beauty.png",
+    link: "https://www.yourbeautysites.com",
     entrance: "top"
   },
   {
@@ -174,9 +174,9 @@ export default function Projects() {
   }, { scope: wrapperRef });
 
   return (
-    <div ref={wrapperRef} style={{ height: '400vh', position: 'relative', zIndex: 20 }}>
+    <div ref={wrapperRef} id="projects" style={{ height: '400vh', position: 'relative', zIndex: 20 }}>
       <section
-        id="projects"
+        
         ref={containerRef}
         className="sticky top-0 h-screen bg-zinc-950 text-white overflow-hidden"
       >
