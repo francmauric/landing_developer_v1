@@ -4,17 +4,16 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { useTranslation } from "@/context/TranslationContext";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, useGSAP);
 }
 
-const projects = [
+// Static (non-translatable) project config
+const projectsConfig = [
   {
     id: 1,
-    title: "Your Beauty Sites",
-    description: "Una plataforma multi-tenant para la gestión de reservas para barberías, spa, centros de estética y salones de belleza.",
-    objective: "Ayudar a los dueños de salones de belleza a gestionar sus reservas y clientes de manera eficiente.",
     image: "/app1.png",
     logo: "/logo-beauty.png",
     link: "https://www.yourbeautysites.com",
@@ -22,19 +21,13 @@ const projects = [
   },
   {
     id: 2,
-    title: "SaaS Dashboard",
-    description: "Panel de control analítico con visualización de datos en tiempo real y gestión avanzada de usuarios.",
-    objective: "Proveer insights accionables inmediatos para la toma de decisiones ejecutivas.",
-    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1280&auto=format&fit=crop",
-    logo: "https://ui-avatars.com/api/?name=SD&background=06b6d4&color=fff",
+    image: "/housekeeping.png",
+    logo: "https://ui-avatars.com/api/?name=HK&background=06b6d4&color=fff",
     link: "#",
     entrance: "right"
   },
   {
     id: 3,
-    title: "App Mobile Inmobiliaria",
-    description: "Aplicación móvil para la gestión integral de propiedades, visitas y contratos con firmas digitales.",
-    objective: "Digitalizar el 100% del proceso de alquiler y venta de inmuebles.",
     image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=1280&auto=format&fit=crop",
     logo: "https://ui-avatars.com/api/?name=AM&background=f43f5e&color=fff",
     link: "#",
@@ -51,6 +44,21 @@ export default function Projects() {
   const bgWrapperRef  = useRef<HTMLDivElement>(null);
   const particlesRef  = useRef<(HTMLDivElement | null)[]>([]);
   const cursorGlowRef = useRef<HTMLDivElement>(null);
+
+  const { t, language } = useTranslation();
+
+  // Merge static config with translated text
+  const translatedItems = (t("projects.items" as any) as unknown) as { title: string; description: string; objective: string }[];
+  const projects = projectsConfig.map((cfg, i) => ({
+    ...cfg,
+    title:       translatedItems?.[i]?.title       ?? "",
+    description: translatedItems?.[i]?.description ?? "",
+    objective:   translatedItems?.[i]?.objective   ?? "",
+  }));
+
+  const sectionEyebrow = t("projects.eyebrow" as any) as string;
+  const sectionTitle   = t("projects.title"   as any) as string;
+  const ctaLabel       = t("projects.cta"     as any) as string;
 
   // Split text into char spans for typewriter effect
   const splitText = (text: string) =>
@@ -174,7 +182,7 @@ export default function Projects() {
   }, { scope: wrapperRef });
 
   return (
-    <div ref={wrapperRef} id="projects" style={{ height: '400vh', position: 'relative', zIndex: 20 }}>
+    <div key={language} ref={wrapperRef} id="projects" style={{ height: '400vh', position: 'relative', zIndex: 20 }}>
       <section
         
         ref={containerRef}
@@ -212,12 +220,12 @@ export default function Projects() {
 
         {/* ── Section label + title ─────────────────────────────────────────── */}
         <div className="absolute top-[80px] left-0 w-full z-50 text-center pointer-events-none">
-          <p className="text-violet-400/60 text-xs font-semibold tracking-[0.4em] uppercase mb-2">Portfolio</p>
+          <p className="text-violet-400/60 text-xs font-semibold tracking-[0.4em] uppercase mb-2">{sectionEyebrow}</p>
           <h2
             ref={mainTitleRef}
             className="text-3xl md:text-4xl font-bold tracking-tight flex flex-wrap justify-center gap-x-[0.3em]"
           >
-            {splitText("Featured Projects")}
+            {splitText(sectionTitle)}
           </h2>
         </div>
 
@@ -295,7 +303,7 @@ export default function Projects() {
                     href={project.link}
                     className="group inline-flex items-center gap-3 px-7 py-3.5 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 hover:border-white/40 text-white font-bold rounded-full transition-all duration-300 shadow-xl"
                   >
-                    Ver Proyecto
+                    {ctaLabel}
                     <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                     </svg>

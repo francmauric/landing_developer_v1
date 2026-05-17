@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import SmoothScroll from "@/components/SmoothScroll";
+import Footer from "@/components/Footer";
 import { TranslationProvider } from "@/context/TranslationContext";
 import { Analytics } from "@vercel/analytics/next"
 const geistSans = Geist({
@@ -35,6 +36,7 @@ export default function RootLayout({
           <SmoothScroll>
             <Header />
             {children}
+            <Footer />
           </SmoothScroll>
         </TranslationProvider>
         <Analytics />

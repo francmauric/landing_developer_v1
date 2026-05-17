@@ -136,6 +136,32 @@ export const translations = {
       send: "Send message",
       success: "Message sent!",
       error: "Something went wrong. Please try again."
+    },
+    footer: {
+      tagline: "Digital experiences that position your brand and generate sales.",
+      copy: "© 2025 FRAM_CODE · All rights reserved."
+    },
+    projects: {
+      eyebrow: "Portfolio",
+      title: "Featured Projects",
+      cta: "View Project",
+      items: [
+        {
+          title: "Your Beauty Sites",
+          description: "A multi-tenant platform for booking management for barbershops, spas, beauty centers and salons.",
+          objective: "Help salon owners manage their bookings and clients efficiently."
+        },
+        {
+          title: "Housekeeping Application",
+          description: "Application for managing housekeeping work in hotels.",
+          objective: "Facilitate communication between housekeeping staff and hotel management to optimize cleaning services."
+        },
+        {
+          title: "Real Estate Mobile App",
+          description: "Mobile application for comprehensive management of properties, visits and contracts with digital signatures.",
+          objective: "Digitize 100% of the rental and property sale process."
+        }
+      ]
     }
   },
   es: {
@@ -273,6 +299,32 @@ export const translations = {
       send: "Enviar mensaje",
       success: "¡Mensaje enviado!",
       error: "Algo salió mal. Inténtalo de nuevo."
+    },
+    footer: {
+      tagline: "Experiencias digitales que posicionan tu marca y generan ventas.",
+      copy: "© 2025 FRAM_CODE · Todos los derechos reservados."
+    },
+    projects: {
+      eyebrow: "Portfolio",
+      title: "Proyectos Destacados",
+      cta: "Ver Proyecto",
+      items: [
+        {
+          title: "Your Beauty Sites",
+          description: "Una plataforma multi-tenant para la gestión de reservas para barberías, spa, centros de estética y salones de belleza.",
+          objective: "Ayudar a los dueños de salones de belleza a gestionar sus reservas y clientes de manera eficiente."
+        },
+        {
+          title: "Housekeeping Application",
+          description: "Aplicación para la gestión del trabajo de housekeeping en hoteles.",
+          objective: "Facilitar la comunicación entre mucamas y personal administrativo del hotel para optimizar el servicio de limpieza."
+        },
+        {
+          title: "App Mobile Inmobiliaria",
+          description: "Aplicación móvil para la gestión integral de propiedades, visitas y contratos con firmas digitales.",
+          objective: "Digitalizar el 100% del proceso de alquiler y venta de inmuebles."
+        }
+      ]
     }
   },
   it: {
@@ -410,6 +462,32 @@ export const translations = {
       send: "Invia messaggio",
       success: "Messaggio inviato!",
       error: "Qualcosa è andato storto. Riprova."
+    },
+    footer: {
+      tagline: "Esperienze digitali che posizionano il tuo brand e generano vendite.",
+      copy: "© 2025 FRAM_CODE · Tutti i diritti riservati."
+    },
+    projects: {
+      eyebrow: "Portfolio",
+      title: "Progetti in Evidenza",
+      cta: "Vedi Progetto",
+      items: [
+        {
+          title: "Your Beauty Sites",
+          description: "Una piattaforma multi-tenant per la gestione delle prenotazioni per barbieri, spa, centri estetici e saloni di bellezza.",
+          objective: "Aiutare i proprietari di saloni di bellezza a gestire prenotazioni e clienti in modo efficiente."
+        },
+        {
+          title: "Housekeeping Application",
+          description: "Applicazione per la gestione del lavoro di housekeeping negli hotel.",
+          objective: "Facilitare la comunicazione tra il personale delle pulizie e l'amministrazione dell'hotel per ottimizzare il servizio."
+        },
+        {
+          title: "App Mobile Immobiliare",
+          description: "Applicazione mobile per la gestione completa di proprietà, visite e contratti con firme digitali.",
+          objective: "Digitalizzare il 100% del processo di affitto e vendita di immobili."
+        }
+      ]
     }
   }
 };
