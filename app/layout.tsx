@@ -4,7 +4,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import SmoothScroll from "@/components/SmoothScroll";
 import { TranslationProvider } from "@/context/TranslationContext";
-
+import { Analytics } from "@vercel/analytics/next"
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -37,6 +37,7 @@ export default function RootLayout({
             {children}
           </SmoothScroll>
         </TranslationProvider>
+        <Analytics />
       </body>
     </html>
   );
