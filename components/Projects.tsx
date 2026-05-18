@@ -182,7 +182,7 @@ export default function Projects() {
   }, { scope: wrapperRef });
 
   return (
-    <div key={language} ref={wrapperRef} id="projects" style={{ height: '400vh', position: 'relative', zIndex: 20 }}>
+    <div ref={wrapperRef} id="projects" style={{ height: '400vh', position: 'relative', zIndex: 20 }}>
       <section
         
         ref={containerRef}
