@@ -42,6 +42,25 @@ async function preloadFrames(
   return bitmaps;
 }
 
+// Equivalente a object-fit: cover + object-position (focal 0–1)
+function drawImageCover(
+  ctx: CanvasRenderingContext2D,
+  image: ImageBitmap,
+  destW: number,
+  destH: number,
+  focalX = 0.5,
+  focalY = 0.5
+) {
+  const scale = Math.max(destW / image.width, destH / image.height);
+  const drawW = image.width * scale;
+  const drawH = image.height * scale;
+  const x = (destW - drawW) * focalX;
+  const y = (destH - drawH) * focalY;
+
+  ctx.clearRect(0, 0, destW, destH);
+  ctx.drawImage(image, x, y, drawW, drawH);
+}
+
 export default function Hero() {
   const containerRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -78,7 +97,9 @@ export default function Hero() {
       ctx.scale(dpr, dpr);
     }
 
-    ctx.drawImage(bitmaps[index], 0, 0, w, h);
+    const isMobile = window.matchMedia("(max-width: 768px)").matches;
+    drawImageCover(ctx, bitmaps[index], w, h, 0.5, isMobile ? 0.4 : 0.5);
+
     currentFrameRef.current = index;
   }, []);
 
