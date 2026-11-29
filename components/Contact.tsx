@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -12,30 +12,87 @@ if (typeof window !== "undefined") {
 }
 
 // ─── EmailJS Config ─────────────────────────────────────────────────────────
-// Replace these with your actual EmailJS credentials
 const EMAILJS_SERVICE_ID  = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || "";
 const EMAILJS_TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || "";
 const EMAILJS_PUBLIC_KEY  = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || "";
-console.log("EMAILJS_SERVICE_ID:", EMAILJS_SERVICE_ID);
-console.log("EMAILJS_TEMPLATE_ID:", EMAILJS_TEMPLATE_ID); 
-console.log("EMAILJS_PUBLIC_KEY:", EMAILJS_PUBLIC_KEY);
-// ─────────────────────────────────────────────────────────────────────────────
+
+// ─── Anti-spam / Rate Limit Config (Nivel 1 - Cliente) ──────────────────────
+const RATE_LIMIT_KEY   = "contact_submit_timestamps";
+const COOLDOWN_MS      = 60_000;      // 60 segundos entre envíos
+const WINDOW_MS        = 3_600_000;   // Ventana de 1 hora
+const MAX_PER_HOUR     = 3;           // Máximo 3 envíos por hora
+const MIN_FILL_TIME_MS = 3_000;       // Mínimo 3 segundos desde el montaje
+const MAX_NAME_LEN     = 80;
+const MAX_EMAIL_LEN    = 120;
+const MIN_MSG_LEN      = 10;
+const MAX_MSG_LEN      = 2000;
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function getRecentTimestamps(now: number): number[] {
+  try {
+    const raw = localStorage.getItem(RATE_LIMIT_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((ts): ts is number => typeof ts === "number" && now - ts < WINDOW_MS)
+      .sort((a, b) => a - b);
+  } catch {
+    return [];
+  }
+}
+
+function recordSubmitTimestamp(now: number): void {
+  try {
+    const recent = getRecentTimestamps(now);
+    recent.push(now);
+    localStorage.setItem(RATE_LIMIT_KEY, JSON.stringify(recent));
+  } catch {
+    // localStorage no disponible (ej. modo privado estricto)
+  }
+}
 
 type Status = "idle" | "sending" | "success" | "error";
 
 export default function Contact() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const letterRef  = useRef<HTMLDivElement>(null);
-  const leftRef    = useRef<HTMLDivElement>(null);
+  const sectionRef    = useRef<HTMLElement>(null);
+  const letterRef     = useRef<HTMLDivElement>(null);
+  const leftRef       = useRef<HTMLDivElement>(null);
   const cursorGlowRef = useRef<HTMLDivElement>(null);
+  const mountedAtRef  = useRef<number>(0);
 
   const { t, language } = useTranslation();
 
-  const [name,    setName]    = useState("");
-  const [email,   setEmail]   = useState("");
-  const [message, setMessage] = useState("");
-  const [status,  setStatus]  = useState<Status>("idle");
-  const [focused, setFocused] = useState<string | null>(null);
+  const [name,            setName]            = useState("");
+  const [email,           setEmail]           = useState("");
+  const [message,         setMessage]         = useState("");
+  const [honeypot,        setHoneypot]        = useState("");
+  const [status,          setStatus]          = useState<Status>("idle");
+  const [feedbackError,   setFeedbackError]   = useState<string | null>(null);
+  const [cooldownSeconds, setCooldownSeconds] = useState(0);
+  const [focused,         setFocused]         = useState<string | null>(null);
+
+  // Registra el momento de montaje del formulario y sincroniza cooldown activo si existe
+  useEffect(() => {
+    const now = Date.now();
+    mountedAtRef.current = now;
+
+    const recent = getRecentTimestamps(now);
+    const last = recent[recent.length - 1];
+    if (last && now - last < COOLDOWN_MS) {
+      setCooldownSeconds(Math.ceil((COOLDOWN_MS - (now - last)) / 1000));
+    }
+  }, []);
+
+  // Cuenta regresiva del cooldown en tiempo real
+  useEffect(() => {
+    if (cooldownSeconds <= 0) return;
+    const timer = setInterval(() => {
+      setCooldownSeconds((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [cooldownSeconds]);
 
   // ── GSAP ────────────────────────────────────────────────────────────────────
   useGSAP(() => {
@@ -77,10 +134,98 @@ export default function Contact() {
     return () => { if (removeFn) removeFn(); };
   }, { scope: sectionRef, dependencies: [language] });
 
-  // ── Submit ──────────────────────────────────────────────────────────────────
+  // ── Labels (i18n) ───────────────────────────────────────────────────────────
+  const eyebrow          = t("contact.eyebrow");
+  const headline         = t("contact.headline");
+  const subline          = t("contact.subline");
+  const stat1val         = t("contact.stat1val");
+  const stat1label       = t("contact.stat1label");
+  const stat2val         = t("contact.stat2val");
+  const stat2label       = t("contact.stat2label");
+  const letterTop        = t("contact.letterTop");
+  const line1pre         = t("contact.line1pre");
+  const line2pre         = t("contact.line2pre");
+  const line3pre         = t("contact.line3pre");
+  const placeholder1     = t("contact.placeholder1");
+  const placeholder2     = t("contact.placeholder2");
+  const placeholder3     = t("contact.placeholder3");
+  const sendLabel        = t("contact.send");
+  const sendingLabel     = t("contact.sending");
+  const sendAnotherLabel = t("contact.sendAnother");
+  const successMsg       = t("contact.success");
+  const errorMsg         = t("contact.error");
+  const errorName        = t("contact.errorName");
+  const errorEmail       = t("contact.errorEmail");
+  const errorMessage     = t("contact.errorMessage");
+  const errorTooFast     = t("contact.errorTooFast");
+  const errorCooldown    = t("contact.errorCooldown");
+  const errorHourlyLimit = t("contact.errorHourlyLimit");
+
+  // ── Submit con validación + honeypot + tiempo mínimo + rate limit ──────────
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) return;
+    if (status === "sending") return;
+
+    setFeedbackError(null);
+
+    // 1. Honeypot: si un bot completó el campo oculto, simular éxito silenciosamente
+    if (honeypot.trim().length > 0) {
+      setStatus("success");
+      setName("");
+      setEmail("");
+      setMessage("");
+      return;
+    }
+
+    const now = Date.now();
+
+    // 2. Tiempo mínimo de llenado (frena bots automáticos instantáneos)
+    if (mountedAtRef.current > 0 && now - mountedAtRef.current < MIN_FILL_TIME_MS) {
+      setFeedbackError(errorTooFast);
+      return;
+    }
+
+    // 3. Validación estricta de campos
+    const cleanName    = name.trim();
+    const cleanEmail   = email.trim();
+    const cleanMessage = message.trim();
+
+    if (cleanName.length < 2 || cleanName.length > MAX_NAME_LEN) {
+      setFeedbackError(errorName);
+      return;
+    }
+
+    if (cleanEmail.length > MAX_EMAIL_LEN || !EMAIL_REGEX.test(cleanEmail)) {
+      setFeedbackError(errorEmail);
+      return;
+    }
+
+    if (cleanMessage.length < MIN_MSG_LEN || cleanMessage.length > MAX_MSG_LEN) {
+      setFeedbackError(errorMessage);
+      return;
+    }
+
+    // 4. Rate limiting en cliente (cooldown 60s + máximo 3 por hora)
+    const recent = getRecentTimestamps(now);
+    const lastTimestamp = recent[recent.length - 1];
+
+    if (lastTimestamp && now - lastTimestamp < COOLDOWN_MS) {
+      const remaining = Math.ceil((COOLDOWN_MS - (now - lastTimestamp)) / 1000);
+      setCooldownSeconds(remaining);
+      setFeedbackError(errorCooldown.replace("{seconds}", String(remaining)));
+      return;
+    }
+
+    if (recent.length >= MAX_PER_HOUR) {
+      setFeedbackError(errorHourlyLimit);
+      return;
+    }
+
+    if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY) {
+      setStatus("error");
+      setFeedbackError(errorMsg);
+      return;
+    }
 
     setStatus("sending");
 
@@ -88,34 +233,25 @@ export default function Contact() {
       await emailjs.send(
         EMAILJS_SERVICE_ID,
         EMAILJS_TEMPLATE_ID,
-        { from_name: name, from_email: email, message },
+        { from_name: cleanName, from_email: cleanEmail, message: cleanMessage },
         EMAILJS_PUBLIC_KEY
       );
+      recordSubmitTimestamp(Date.now());
+      setCooldownSeconds(Math.ceil(COOLDOWN_MS / 1000));
       setStatus("success");
-      setName(""); setEmail(""); setMessage("");
+      setName("");
+      setEmail("");
+      setMessage("");
     } catch {
       setStatus("error");
+      setFeedbackError(errorMsg);
     }
   };
 
-  // ── Labels (i18n) ───────────────────────────────────────────────────────────
-  const eyebrow     = t("contact.eyebrow"     as any) as string;
-  const headline    = t("contact.headline"    as any) as string;
-  const subline     = t("contact.subline"     as any) as string;
-  const stat1val    = t("contact.stat1val"    as any) as string;
-  const stat1label  = t("contact.stat1label"  as any) as string;
-  const stat2val    = t("contact.stat2val"    as any) as string;
-  const stat2label  = t("contact.stat2label"  as any) as string;
-  const letterTop   = t("contact.letterTop"   as any) as string;
-  const line1pre    = t("contact.line1pre"    as any) as string;
-  const line2pre    = t("contact.line2pre"    as any) as string;
-  const line3pre    = t("contact.line3pre"    as any) as string;
-  const placeholder1 = t("contact.placeholder1" as any) as string;
-  const placeholder2 = t("contact.placeholder2" as any) as string;
-  const placeholder3 = t("contact.placeholder3" as any) as string;
-  const sendLabel   = t("contact.send"        as any) as string;
-  const successMsg  = t("contact.success"     as any) as string;
-  const errorMsg    = t("contact.error"       as any) as string;
+  const clearFeedback = () => {
+    if (feedbackError) setFeedbackError(null);
+    if (status === "error") setStatus("idle");
+  };
 
   // shared underline input style
   const fieldBase =
@@ -177,12 +313,29 @@ export default function Contact() {
 
         {/* ── RIGHT: Letter Form ───────────────────────────────────────────── */}
         <div ref={letterRef}>
-          <form onSubmit={handleSubmit} className="relative z-50">
+          <form onSubmit={handleSubmit} noValidate className="relative z-50">
             {/* Card */}
             <div className="relative bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-3xl p-8 md:p-10 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.8)]">
 
               {/* Top glow line */}
               <div className="absolute top-0 left-0 right-0 h-[2px] rounded-t-3xl bg-gradient-to-r from-transparent via-emerald-400/80 to-transparent shadow-[0_0_16px_rgba(52,211,153,0.6)]" />
+
+              {/* Honeypot anti-bot (invisible para humanos y lectores de pantalla) */}
+              <div
+                aria-hidden="true"
+                className="absolute -left-[9999px] top-auto w-px h-px overflow-hidden opacity-0 pointer-events-none"
+              >
+                <label htmlFor="contact-website">Website</label>
+                <input
+                  id="contact-website"
+                  name="website"
+                  type="text"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
+              </div>
 
               {/* "Letter" header */}
               <p className="text-zinc-500 text-xs font-mono tracking-widest uppercase mb-8">
@@ -194,12 +347,16 @@ export default function Contact() {
                 <span>{line1pre}</span>
                 <input
                   type="text"
+                  name="from_name"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => { setName(e.target.value); clearFeedback(); }}
                   onFocus={() => setFocused("name")}
                   onBlur={() => setFocused(null)}
                   placeholder={placeholder1}
                   required
+                  minLength={2}
+                  maxLength={MAX_NAME_LEN}
+                  autoComplete="name"
                   className={`${fieldBase} ${fieldFocused("name")} flex-1`}
                 />
               </div>
@@ -209,12 +366,15 @@ export default function Contact() {
                 <span>{line2pre}</span>
                 <input
                   type="email"
+                  name="from_email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => { setEmail(e.target.value); clearFeedback(); }}
                   onFocus={() => setFocused("email")}
                   onBlur={() => setFocused(null)}
                   placeholder={placeholder2}
                   required
+                  maxLength={MAX_EMAIL_LEN}
+                  autoComplete="email"
                   className={`${fieldBase} ${fieldFocused("email")} flex-1`}
                 />
               </div>
@@ -222,23 +382,35 @@ export default function Contact() {
               {/* Line 3: Message */}
               <div className="mb-10">
                 <p className="text-xl md:text-2xl font-bold text-zinc-300 mb-4">{line3pre}</p>
-                <textarea
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  onFocus={() => setFocused("message")}
-                  onBlur={() => setFocused(null)}
-                  placeholder={placeholder3}
-                  required
-                  rows={4}
-                  className={`w-full bg-transparent border-2 outline-none text-white text-lg placeholder:text-zinc-600 rounded-xl p-4 resize-none transition-all duration-300 ${focused === "message" ? "border-emerald-400 shadow-[0_0_0_4px_rgba(52,211,153,0.08)]" : "border-zinc-700"}`}
-                />
+                <div className="relative">
+                  <textarea
+                    name="message"
+                    value={message}
+                    onChange={(e) => { setMessage(e.target.value); clearFeedback(); }}
+                    onFocus={() => setFocused("message")}
+                    onBlur={() => setFocused(null)}
+                    placeholder={placeholder3}
+                    required
+                    minLength={MIN_MSG_LEN}
+                    maxLength={MAX_MSG_LEN}
+                    rows={4}
+                    className={`w-full bg-transparent border-2 outline-none text-white text-lg placeholder:text-zinc-600 rounded-xl p-4 pb-8 resize-none transition-all duration-300 ${focused === "message" ? "border-emerald-400 shadow-[0_0_0_4px_rgba(52,211,153,0.08)]" : "border-zinc-700"}`}
+                  />
+                  <span
+                    className={`absolute bottom-2.5 right-3.5 font-mono text-[11px] pointer-events-none transition-colors ${
+                      message.length > MAX_MSG_LEN - 100 ? "text-amber-400" : "text-zinc-600"
+                    }`}
+                  >
+                    {message.length}/{MAX_MSG_LEN}
+                  </span>
+                </div>
               </div>
 
               {/* Submit */}
-              <div className="flex items-center justify-between gap-4 flex-wrap ">
+              <div className="flex items-center justify-between gap-4 flex-wrap">
                 <button
                   type="submit"
-                  disabled={status === "sending" || status === "success"}
+                  disabled={status === "sending" || status === "success" || cooldownSeconds > 0}
                   className="group relative inline-flex items-center gap-3 px-8 py-4 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-lg rounded-full transition-all duration-300 shadow-[0_0_30px_rgba(16,185,129,0.4)] hover:shadow-[0_0_50px_rgba(16,185,129,0.6)] disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {status === "sending" ? (
@@ -247,7 +419,7 @@ export default function Contact() {
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
                       </svg>
-                      Enviando...
+                      {sendingLabel}
                     </>
                   ) : status === "success" ? (
                     <>
@@ -256,6 +428,8 @@ export default function Contact() {
                       </svg>
                       {successMsg}
                     </>
+                  ) : cooldownSeconds > 0 ? (
+                    <span>{sendLabel} ({cooldownSeconds}s)</span>
                   ) : (
                     <>
                       {sendLabel}
@@ -266,18 +440,29 @@ export default function Contact() {
                   )}
                 </button>
 
-                {status === "error" && (
-                  <p className="text-red-400 text-sm font-medium">{errorMsg}</p>
+                {feedbackError && (
+                  <p role="alert" className="text-red-400 text-sm font-medium">
+                    {feedbackError}
+                  </p>
                 )}
 
-                {status === "success" && (
+                {status === "success" && cooldownSeconds === 0 && (
                   <button
                     type="button"
-                    onClick={() => setStatus("idle")}
+                    onClick={() => {
+                      setStatus("idle");
+                      setFeedbackError(null);
+                    }}
                     className="text-zinc-400 text-sm hover:text-white underline underline-offset-4 transition-colors"
                   >
-                    Enviar otro →
+                    {sendAnotherLabel}
                   </button>
+                )}
+
+                {status === "success" && cooldownSeconds > 0 && (
+                  <p className="text-zinc-500 text-xs font-mono">
+                    {errorCooldown.replace("{seconds}", String(cooldownSeconds))}
+                  </p>
                 )}
               </div>
 

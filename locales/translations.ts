@@ -150,8 +150,16 @@ export const translations = {
       placeholder2: "your@email.com",
       placeholder3: "Tell me about your project, your goals, and any questions you have...",
       send: "Send message",
+      sending: "Sending...",
+      sendAnother: "Send another →",
       success: "Message sent!",
-      error: "Something went wrong. Please try again."
+      error: "Something went wrong. Please try again.",
+      errorName: "Please enter a valid name (2–80 characters).",
+      errorEmail: "Please enter a valid email address.",
+      errorMessage: "Please write a message of at least 10 characters.",
+      errorTooFast: "Please wait a few seconds before sending.",
+      errorCooldown: "Please wait {seconds}s before sending another message.",
+      errorHourlyLimit: "You reached the limit of 3 messages per hour. Please try again later."
     },
     footer: {
       tagline: "Digital experiences that position your brand and generate sales.",
@@ -329,8 +337,16 @@ export const translations = {
       placeholder2: "tu@email.com",
       placeholder3: "Cuéntame tu proyecto, tus objetivos y cualquier duda que tengas...",
       send: "Enviar mensaje",
+      sending: "Enviando...",
+      sendAnother: "Enviar otro →",
       success: "¡Mensaje enviado!",
-      error: "Algo salió mal. Inténtalo de nuevo."
+      error: "Algo salió mal. Inténtalo de nuevo.",
+      errorName: "Por favor ingresa un nombre válido (2 a 80 caracteres).",
+      errorEmail: "Por favor ingresa un email válido.",
+      errorMessage: "Escribe un mensaje de al menos 10 caracteres.",
+      errorTooFast: "Espera unos segundos antes de enviar el mensaje.",
+      errorCooldown: "Espera {seconds}s antes de enviar otro mensaje.",
+      errorHourlyLimit: "Alcanzaste el límite de 3 mensajes por hora. Inténtalo más tarde."
     },
     footer: {
       tagline: "Experiencias digitales que posicionan tu marca y generan ventas.",
@@ -513,8 +529,16 @@ export const translations = {
       placeholder2: "tua@email.com",
       placeholder3: "Raccontami del tuo progetto, dei tuoi obiettivi e di qualsiasi domanda tu abbia...",
       send: "Invia messaggio",
+      sending: "Invio in corso...",
+      sendAnother: "Invia un altro →",
       success: "Messaggio inviato!",
-      error: "Qualcosa è andato storto. Riprova."
+      error: "Qualcosa è andato storto. Riprova.",
+      errorName: "Inserisci un nome valido (2–80 caratteri).",
+      errorEmail: "Inserisci un indirizzo email valido.",
+      errorMessage: "Scrivi un messaggio di almeno 10 caratteri.",
+      errorTooFast: "Attendi qualche secondo prima di inviare.",
+      errorCooldown: "Attendi {seconds}s prima di inviare un altro messaggio.",
+      errorHourlyLimit: "Hai raggiunto il limite di 3 messaggi all'ora. Riprova più tardi."
     },
     footer: {
       tagline: "Esperienze digitali che posizionano il tuo brand e generano vendite.",
