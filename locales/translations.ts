@@ -9,11 +9,27 @@ export const translations = {
       services: "Services",
     },
     hero: {
-      subtitle: "Creative Design & Strategic Development",
-      title_1: "Your business is already great.",
-      title_2: "But does your website show it?",
-      description: "I design digital experiences in your websites that position your brand and generate sales.",
-      scroll: "Swipe to discover"
+      subtitle: "Web Engineering & Custom Software",
+      title_1: "Websites that sell.",
+      title_2: "Apps that scale your business.",
+      description: "I design and build high-impact websites and custom business applications — booking systems, dashboards and internal tools — tailored to how you operate.",
+      cta_primary: "Start a project",
+      cta_secondary: "View work",
+      scroll: "Scroll to explore",
+      act2_eyebrow: "01 // ENGINEERING & STRATEGY",
+      act2_title_1: "Every business runs differently.",
+      act2_title_2: "Your software should too.",
+      act2_description: "No templates, no workarounds. Clean architecture built from scratch around your real workflows.",
+      act3_eyebrow: "02 // FROM CONCEPT TO PRODUCT",
+      act3_title_1: "From your digital storefront",
+      act3_title_2: "to your operational engine.",
+      act3_tags: [
+        "Websites",
+        "Web Apps & MVPs",
+        "Booking Systems",
+        "Dashboards & CRM",
+        "Automation"
+      ]
     }, 
     markesina:{
       words: [
@@ -157,9 +173,9 @@ export const translations = {
           objective: "Facilitate communication between housekeeping staff and hotel management to optimize cleaning services."
         },
         {
-          title: "Real Estate Mobile App",
-          description: "Mobile application for comprehensive management of properties, visits and contracts with digital signatures.",
-          objective: "Digitize 100% of the rental and property sale process."
+          title: "Web Site Photographer",
+          description: "Website to display a professional portfolio and get hired by clients.",
+          objective: "Help photographers display their work and get clients."
         }
       ]
     }
@@ -172,11 +188,27 @@ export const translations = {
       services: "Servicios",
     },
     hero: {
-      subtitle: "Diseño Creativo & Desarrollo Estratégico",
-      title_1: "Tu negocio ya es bueno.",
-      title_2: "¿Pero tu web no lo demuestra?",
-      description: "Diseño experiencias digitales en tus sitios web que posicionan tu marca y generan ventas.",
-      scroll: "Desliza para descubrir"
+      subtitle: "Desarrollo Web & Software a Medida",
+      title_1: "Webs que venden.",
+      title_2: "Apps que escalan tu negocio.",
+      description: "Diseño y construyo sitios web de alto impacto y aplicaciones a medida — reservas, dashboards y sistemas internos — pensados para tu operación real.",
+      cta_primary: "Hablemos de tu proyecto",
+      cta_secondary: "Ver proyectos",
+      scroll: "Scroll para explorar",
+      act2_eyebrow: "01 // INGENIERÍA & ESTRATEGIA",
+      act2_title_1: "Cada negocio opera distinto.",
+      act2_title_2: "Tu software también debería.",
+      act2_description: "Sin plantillas ni parches. Arquitectura diseñada desde cero para eliminar cuellos de botella.",
+      act3_eyebrow: "02 // DEL CONCEPTO AL PRODUCTO",
+      act3_title_1: "De tu vidriera digital",
+      act3_title_2: "al motor de tu operación.",
+      act3_tags: [
+        "Sitios Web",
+        "Apps & MVPs",
+        "Sistemas de Reservas",
+        "Dashboards & CRM",
+        "Automatización"
+      ]
     },
     markesina:{
       words: [
@@ -320,10 +352,15 @@ export const translations = {
           objective: "Facilitar la comunicación entre mucamas y personal administrativo del hotel para optimizar el servicio de limpieza."
         },
         {
-          title: "App Mobile Inmobiliaria",
-          description: "Aplicación móvil para la gestión integral de propiedades, visitas y contratos con firmas digitales.",
-          objective: "Digitalizar el 100% del proceso de alquiler y venta de inmuebles."
-        }
+          title: "Sitio Web Fotografo Profesional",
+          description: "Sitio web para mostrar un portfolio profesional y ser contratado por clientes.",
+          objective: "Ayudar a los fotógrafos a mostrar su trabajo y conseguir clientes."
+        },
+        {
+          title: "Dashboard de control para empleados con identificacion facial",
+          description: "Aplicacion para llevar el control, finanzas y asistencia en tu empresa.",
+          objective: "Ayuda a mejorar la eficiencia en la empresa automatizando tareas manuales."
+        },
       ]
     }
   },
@@ -335,11 +372,27 @@ export const translations = {
       services: "Servizi",
     },
     hero: {
-      subtitle: "Design Creativo & Sviluppo Strategico",
-      title_1: "Il tuo business è già ottimo.",
-      title_2: "Ma il tuo sito web lo dimostra?",
-      description: "Progetto esperienze digitali nei tuoi siti web che posizionano il tuo brand e generano vendite.",
-      scroll: "Scorri per scoprire"
+      subtitle: "Sviluppo Web & Software su Misura",
+      title_1: "Siti web che vendono.",
+      title_2: "App che fanno scalare il tuo business.",
+      description: "Progetto e sviluppo siti web ad alto impatto e applicazioni su misura — prenotazioni, dashboard e gestionali — pensati per la tua operatività reale.",
+      cta_primary: "Parliamo del tuo progetto",
+      cta_secondary: "Vedi progetti",
+      scroll: "Scorri per esplorare",
+      act2_eyebrow: "01 // INGEGNERIA & STRATEGIA",
+      act2_title_1: "Ogni business lavora a modo suo.",
+      act2_title_2: "Anche il tuo software dovrebbe.",
+      act2_description: "Nessun template, nessun compromesso. Architettura costruita da zero sui tuoi processi reali.",
+      act3_eyebrow: "02 // DAL CONCETTO AL PRODOTTO",
+      act3_title_1: "Dalla tua vetrina digitale",
+      act3_title_2: "al motore della tua operatività.",
+      act3_tags: [
+        "Siti Web",
+        "Web App & MVP",
+        "Prenotazioni",
+        "Dashboard & CRM",
+        "Automazioni"
+      ]
     },
     markesina:{
       words: [
@@ -483,9 +536,14 @@ export const translations = {
           objective: "Facilitare la comunicazione tra il personale delle pulizie e l'amministrazione dell'hotel per ottimizzare il servizio."
         },
         {
-          title: "App Mobile Immobiliare",
-          description: "Applicazione mobile per la gestione completa di proprietà, visite e contratti con firme digitali.",
-          objective: "Digitalizzare il 100% del processo di affitto e vendita di immobili."
+          title: "Sito Web per Fotografo Professionista",
+          description: "Sito web per mostrare un portfolio professionale ed essere ingaggiati dai clienti.",
+          objective: "Aiutare i fotografi a mostrare il proprio lavoro e trovare clienti."
+        },
+        {
+          title: "Dashboard di controllo per dipendenti con identificazione facciale",
+          description: "Applicazione per portare il controllo, finanza e assistenza nella tua azienda.",
+          objective: "Aiutare a migliorare l'efficienza aziendale automatizzando compiti manuali."
         }
       ]
     }

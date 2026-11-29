@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { translations, Language, TranslationKey } from "@/locales/translations";
+import { detectClientLanguage, isValidLanguage } from "@/lib/detectLanguage";
 
 interface TranslationContextType {
   language: Language;
@@ -11,33 +12,61 @@ interface TranslationContextType {
 
 const TranslationContext = createContext<TranslationContextType | undefined>(undefined);
 
-export function TranslationProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<Language>("en");
-  const [isMounted, setIsMounted] = useState(false);
+interface TranslationProviderProps {
+  children: ReactNode;
+  initialLanguage?: Language;
+  hasServerGeoOrCookie?: boolean;
+}
+
+export function TranslationProvider({
+  children,
+  initialLanguage = "en",
+  hasServerGeoOrCookie = false,
+}: TranslationProviderProps) {
+  const [language, setLanguageState] = useState<Language>(initialLanguage);
 
   useEffect(() => {
-    setIsMounted(true);
-    const savedLanguage = localStorage.getItem("app_language") as Language;
-    if (savedLanguage && ["en", "es", "it"].includes(savedLanguage)) {
+    // 1. Si el usuario eligió un idioma manualmente en el selector, respetarlo
+    const savedLanguage = localStorage.getItem("app_language");
+    if (isValidLanguage(savedLanguage)) {
       setLanguageState(savedLanguage);
+      document.documentElement.lang = savedLanguage;
+      return;
     }
-  }, []);
+
+    // 2. Si el servidor ya resolvió por geolocalización (Vercel/Cloudflare) o cookie, mantenerlo
+    if (hasServerGeoOrCookie) {
+      document.documentElement.lang = initialLanguage;
+      return;
+    }
+
+    // 3. En desarrollo local o sin header de país, detectar por zona horaria (AR/LatAm/IT/EN) y navegador
+    const detected = detectClientLanguage();
+    setLanguageState(detected);
+    document.documentElement.lang = detected;
+  }, [hasServerGeoOrCookie, initialLanguage]);
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
     localStorage.setItem("app_language", lang);
+    document.cookie = `app_language=${lang}; path=/; max-age=31536000; samesite=lax`;
+    document.documentElement.lang = lang;
   };
 
   const t = (key: TranslationKey): string => {
     const keys = key.split(".");
-    let current: any = translations[language];
+    let current: unknown = translations[language];
 
     for (const k of keys) {
-      if (current[k] === undefined) {
+      if (
+        current === null ||
+        typeof current !== "object" ||
+        !(k in current)
+      ) {
         console.warn(`Translation key not found: ${key}`);
-        return key; // Fallback to key if not found
+        return key;
       }
-      current = current[k];
+      current = (current as Record<string, unknown>)[k];
     }
 
     return current as string;

@@ -19,15 +19,15 @@ export default function LanguageSwitcher() {
 
   const activeLanguage = languages.find((lang) => lang.code === language) || languages[1];
 
-  // Cerrar el menú al hacer clic fuera
+  // Cerrar el menú al hacer clic o tocar fuera
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
+    const handleClickOutside = (event: PointerEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("pointerdown", handleClickOutside);
+    return () => document.removeEventListener("pointerdown", handleClickOutside);
   }, []);
 
   return (

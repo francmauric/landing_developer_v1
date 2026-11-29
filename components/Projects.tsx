@@ -15,6 +15,7 @@ const projectsConfig = [
   {
     id: 1,
     image: "/app1.png",
+    image_responsive: "/app1_responsive.png",
     logo: "/logo-beauty.png",
     link: "https://www.yourbeautysites.com",
     entrance: "top"
@@ -22,16 +23,26 @@ const projectsConfig = [
   {
     id: 2,
     image: "/housekeeping.png",
+    image_responsive: "/housekeeping.png",
     logo: "https://ui-avatars.com/api/?name=HK&background=06b6d4&color=fff",
     link: "#",
     entrance: "right"
   },
   {
     id: 3,
-    image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=1280&auto=format&fit=crop",
-    logo: "https://ui-avatars.com/api/?name=AM&background=f43f5e&color=fff",
-    link: "#",
+    image: "/annaproject1.png",
+    image_responsive: "/anna_responsive.png",
+    logo: "https://ui-avatars.com/api/?name=AP&background=f43f5e&color=fff",
+    link: "https://www.annaphotography.it/",
     entrance: "left"
+  },
+  {
+    id: 4,
+    image: "/facial_autentication.jpeg",
+    image_responsive: "/facial_autentication_responsive.jpeg",
+    logo: "https://ui-avatars.com/api/?name=FA&background=f43f5e&color=fff",
+    link: null,
+    entrance: "bottom"
   },
 ];
 
@@ -237,14 +248,20 @@ export default function Projects() {
               ref={(el) => { if (el) cardsRef.current[index] = el; }}
               className="absolute inset-0 bg-zinc-950"
             >
-              {/* Full-bleed project image */}
+              {/* Full-bleed project image (desktop + responsive) */}
               <div className="absolute inset-0 overflow-hidden">
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  className="w-full h-full object-cover object-center"
-                  style={{ opacity: 0.6 }}
-                />
+                <picture className="block w-full h-full">
+                  <source
+                    media="(max-width: 767px), (max-width: 1023px) and (orientation: portrait)"
+                    srcSet={project.image_responsive}
+                  />
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    className="w-full h-full object-cover object-top md:object-center"
+                    style={{ opacity: 0.6 }}
+                  />
+                </picture>
               </div>
 
               {/* ── Gradient overlays ─────────────────────────────────────── */}
@@ -299,7 +316,7 @@ export default function Projects() {
                   </div>
 
                   {/* CTA */}
-                  <a
+                  {project.link ? <a
                     href={project.link}
                     className="group inline-flex items-center gap-3 px-7 py-3.5 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 hover:border-white/40 text-white font-bold rounded-full transition-all duration-300 shadow-xl"
                   >
@@ -307,7 +324,7 @@ export default function Projects() {
                     <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                     </svg>
-                  </a>
+                  </a> : null}
                 </div>
               </div>
 
