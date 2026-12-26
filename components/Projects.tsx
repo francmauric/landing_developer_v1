@@ -25,7 +25,7 @@ const projectsConfig = [
     image: "/housekeeping.png",
     image_responsive: "/housekeeping.png",
     logo: "https://ui-avatars.com/api/?name=HK&background=06b6d4&color=fff",
-    link: "#",
+    link: "https://hotel-housekeeping-app.vercel.app/marketing",
     entrance: "right"
   },
   {
@@ -117,14 +117,15 @@ export default function Projects() {
     cardsRef.current.forEach((card, index) => {
       if (!card) return;
       if (index === 0) {
-        gsap.set(card, { yPercent: 0, xPercent: 0, opacity: 1, zIndex: index + 1 });
+        gsap.set(card, { yPercent: 0, xPercent: 0, autoAlpha: 1, zIndex: index + 1 });
       } else {
         const entrance = projects[index].entrance;
         let xVal = 0, yVal = 0;
-        if (entrance === 'top')   yVal = -100;
-        if (entrance === 'left')  xVal = -100;
-        if (entrance === 'right') xVal = 100;
-        gsap.set(card, { xPercent: xVal, yPercent: yVal, opacity: 0, scale: 0.95, zIndex: index + 1 });
+        if (entrance === 'top')    yVal = -100;
+        if (entrance === 'bottom') yVal = 100;
+        if (entrance === 'left')   xVal = -100;
+        if (entrance === 'right')  xVal = 100;
+        gsap.set(card, { xPercent: xVal, yPercent: yVal, autoAlpha: 0, scale: 0.95, zIndex: index + 1 });
       }
     });
 
@@ -145,7 +146,7 @@ export default function Projects() {
 
       if (index > 0) {
         tl.to(card, {
-          xPercent: 0, yPercent: 0, opacity: 1, scale: 1,
+          xPercent: 0, yPercent: 0, autoAlpha: 1, scale: 1,
           duration: 1, ease: "power3.out",
         }, "+=0.2");
       }
@@ -266,13 +267,13 @@ export default function Projects() {
 
               {/* ── Gradient overlays ─────────────────────────────────────── */}
               {/* Radial vignette */}
-              <div className="absolute inset-0"
+              <div className="absolute inset-0 pointer-events-none"
                 style={{ background: 'radial-gradient(ellipse at 60% 50%, rgba(9,9,11,0) 25%, rgba(9,9,11,0.75) 100%)' }} />
               {/* Bottom fade for mobile text */}
-              <div className="absolute inset-0"
+              <div className="absolute inset-0 pointer-events-none"
                 style={{ background: 'linear-gradient(180deg, rgba(9,9,11,0.15) 0%, rgba(9,9,11,0) 25%, rgba(9,9,11,0.65) 60%, rgba(9,9,11,0.98) 100%)' }} />
               {/* Left panel fade (desktop) */}
-              <div className="absolute inset-0 hidden lg:block"
+              <div className="absolute inset-0 hidden lg:block pointer-events-none"
                 style={{ background: 'linear-gradient(90deg, rgba(9,9,11,0.97) 0%, rgba(9,9,11,0.7) 30%, rgba(9,9,11,0) 58%)' }} />
 
               {/* ── Content panel ─────────────────────────────────────────── */}
@@ -318,7 +319,9 @@ export default function Projects() {
                   {/* CTA */}
                   {project.link ? <a
                     href={project.link}
-                    className="group inline-flex items-center gap-3 px-7 py-3.5 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 hover:border-white/40 text-white font-bold rounded-full transition-all duration-300 shadow-xl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group relative z-20 inline-flex items-center gap-3 px-7 py-3.5 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 hover:border-white/40 text-white font-bold rounded-full transition-all duration-300 shadow-xl"
                   >
                     {ctaLabel}
                     <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
