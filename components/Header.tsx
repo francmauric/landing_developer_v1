@@ -2,6 +2,7 @@
 
 import { useRef, useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -97,9 +98,20 @@ export default function Header() {
           <Link
             href="/"
             onClick={() => setIsMenuOpen(false)}
-            className="text-white text-xl sm:text-2xl font-bold tracking-tighter relative z-50"
+            aria-label="FRAM_CODE — Home"
+            className="group inline-flex items-center gap-2.5 text-white text-xl sm:text-2xl font-bold tracking-tighter relative z-50"
           >
-            FRAM_CODE<span className="text-emerald-400">.</span>
+            <Image
+              src="/logo_blanco.png"
+              alt="FRAM_CODE logo"
+              width={44}
+              height={44}
+              priority
+              className="w-10 h-10 sm:w-11 sm:h-11 object-contain transition-all duration-300 group-hover:scale-105 group-hover:drop-shadow-[0_0_10px_rgba(255,255,255,0.35)]"
+            />
+            <span>
+              FRAM_CODE<span className="text-emerald-400">.</span>
+            </span>
           </Link>
 
           <div className="flex items-center gap-3 md:gap-6 relative z-50">

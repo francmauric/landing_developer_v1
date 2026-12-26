@@ -24,10 +24,33 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "http://localhost:3000");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  applicationName: "FRAM_CODE",
   title: "FRAM_CODE — Web Engineering & Custom Software",
   description:
     "Sitios web de alto impacto y aplicaciones a medida para negocios: reservas, dashboards, CRM y automatizaciones.",
+  openGraph: {
+    title: "FRAM_CODE — Web Engineering & Custom Software",
+    description:
+      "Sitios web de alto impacto y aplicaciones a medida para negocios: reservas, dashboards, CRM y automatizaciones.",
+    siteName: "FRAM_CODE",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "FRAM_CODE — Web Engineering & Custom Software",
+    description:
+      "Sitios web de alto impacto y aplicaciones a medida para negocios: reservas, dashboards, CRM y automatizaciones.",
+  },
 };
 
 export default async function RootLayout({

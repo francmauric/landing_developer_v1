@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -132,9 +133,19 @@ export default function Footer() {
           <div className="flex flex-col items-center lg:items-start gap-3">
             <Link
               href="/"
-              className="text-white text-2xl font-bold tracking-tighter hover:opacity-80 transition-opacity"
+              aria-label="FRAM_CODE — Home"
+              className="group inline-flex items-center gap-3 text-white text-2xl font-bold tracking-tighter hover:opacity-90 transition-opacity"
             >
-              FRAM_CODE<span className="text-emerald-400">.</span>
+              <Image
+                src="/logo_blanco.png"
+                alt="FRAM_CODE logo"
+                width={48}
+                height={48}
+                className="w-11 h-11 sm:w-12 sm:h-12 object-contain transition-transform duration-300 group-hover:scale-105"
+              />
+              <span>
+                FRAM_CODE<span className="text-emerald-400">.</span>
+              </span>
             </Link>
             <p className="text-gray-500 text-sm max-w-[240px] text-center lg:text-left leading-relaxed">
               {footerTagline}
